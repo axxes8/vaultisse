@@ -10,6 +10,7 @@ import {withTransaction} from "../repositories/withTransaction";
 import {QuotaService} from "../admin/services/QuotaService";
 import {IsbnVerification} from "../utils/IsbnVerification";
 import {FileSignature} from "../utils/FileSignature";
+import {downloadCoverImage} from "../utils/CoverImageDownload";
 import {ReadingStatusEnum} from "@vaultisse/types/book/IReadingStatus";
 import {IBookAddMd} from "../types/book/IBookAddMd";
 import {
@@ -176,6 +177,14 @@ export class BookService {
             imageUrl = `data:${file.mimetype};base64,${base64}`;
         }
         return new BookRepository(this.pool).updateImageUrl(id, vaultId, imageUrl);
+    }
+
+    public async updateBookImageFromUrl(id: number, vaultId: number, url: unknown): Promise<string> {
+        const repo = new BookRepository(this.pool);
+        if (!(await repo.exists(id, vaultId))) throw new NotFoundError("Book not found");
+        const image = await downloadCoverImage(url);
+        if (!(await repo.updateImageUrl(id, vaultId, image))) throw new NotFoundError("Book not found");
+        return image;
     }
 
     /**

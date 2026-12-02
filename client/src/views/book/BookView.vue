@@ -1,3 +1,4 @@
+
 <template>
 	<page-component :model="model">
 		<template v-slot:append>
@@ -58,7 +59,7 @@
 					class="text-none mr-2"
 					variant="text"
 					@click="cancelEditing()"
-					:disabled="loadingUpdate"
+					:disabled="loadingUpdate || loadingCoverUrl || loadingCoverFile"
 					small
 				>
 					{{t(AppLabels.CANCEL)}}
@@ -66,7 +67,7 @@
 				<v-btn
 					class="text-none"
 					color="primary"
-					:disabled="!hasChanges"
+					:disabled="!hasChanges || loadingCoverUrl || loadingCoverFile || !!coverUrl.trim()"
 					@click="updateBook()"
 					:loading="loadingUpdate"
 					small
@@ -83,6 +84,7 @@
 				variant="elevated"
 				small
 				prepend-icon="mdi-pencil-outline"
+				:disabled="loadingCoverFile"
 				@click="startEditing()"
 			>
 				{{t(AppLabels.EDIT)}}
@@ -105,7 +107,7 @@
 						<!-- VIEW MODE									-->
 						<!-- ============================================== -->
 						<div v-if="!editing" class="pb-hero pt-2">
-							<book-image :book="model.getBook()"/>
+							<book-image :book="model.getBook()" :disabled="loadingCoverUrl || loadingUpdate" @busy="loadingCoverFile = $event"/>
 
 							<div class="pb-hero-main">
 								<h2 class="pb-display pb-book-view-title">{{ name || t(AppLabels.NAME) }}</h2>
@@ -164,7 +166,29 @@
 						<!-- EDIT MODE									-->
 						<!-- ============================================== -->
 						<div v-else class="pb-hero pt-2">
-							<book-image :book="model.getBook()"/>
+							<div>
+								<book-image :book="model.getBook()" :disabled="loadingCoverUrl || loadingUpdate" @busy="loadingCoverFile = $event"/>
+								<v-text-field
+									v-model="coverUrl"
+									:label="t(AppLabels.COVER_IMAGE_URL)"
+									:disabled="disableFields || loadingCoverUrl || loadingCoverFile"
+									type="url"
+									density="compact"
+									variant="outlined"
+									class="mt-4"
+									:hint="t(AppLabels.COVER_URL_HINT)"
+									persistent-hint
+								></v-text-field>
+								<v-btn
+									class="mt-2"
+									color="primary"
+									variant="outlined"
+									block
+									:loading="loadingCoverUrl"
+									:disabled="disableFields || loadingCoverFile || !coverUrl.trim()"
+									@click="saveCoverUrl"
+								>{{ t(AppLabels.SAVE_COVER) }}</v-btn>
+							</div>
 
 							<div class="pb-hero-main">
 								<div class="d-flex">
@@ -347,6 +371,7 @@ import BookFile from "@/views/book/compoents/BookFile.vue";
 import {AppLabels} from "@/plugins/i18n/AppLabels";
 import {useI18n} from "vue-i18n";
 import {ReadingStatusEnum} from "@vaultisse/types/book/IReadingStatus";
+import {appSnackbarController, SnackbarType} from "@/components/appSnackbar/AppSnackbarController";
 
 const model = new BookController();
 
@@ -383,6 +408,9 @@ let snapshot: BookSnapshot | null = null;
  *
  */
 const loadingUpdate: Ref<boolean> = ref(false);
+const loadingCoverUrl = ref(false);
+const loadingCoverFile = ref(false);
+const coverUrl = ref("");
 
 /**
  *
@@ -666,6 +694,20 @@ function startEditing() {
 	editing.value = true;
 }
 
+async function saveCoverUrl() {
+	if (!coverUrl.value.trim() || loadingCoverUrl.value) return;
+	loadingCoverUrl.value = true;
+	try {
+		await model.getBook().changeImageFromUrl(coverUrl.value.trim());
+		coverUrl.value = "";
+	} catch (error) {
+		console.error("Error downloading book cover", error);
+		appSnackbarController.show({message: t(AppLabels.COVER_URL_ERROR), type: SnackbarType.ERROR});
+	} finally {
+		loadingCoverUrl.value = false;
+	}
+}
+
 /** Restore the pre-edit snapshot and switch the metadata card back to the read-only view. */
 function cancelEditing() {
 	if (snapshot) {
@@ -683,6 +725,7 @@ function cancelEditing() {
 	}
 
 	hasChanges.value = false;
+	coverUrl.value = "";
 	editing.value = false;
 }
 

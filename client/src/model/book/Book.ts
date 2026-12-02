@@ -333,6 +333,11 @@ export default class Book extends BookItem {
         }
     }
 
+    public async changeImageFromUrl(url: string) {
+        this.m_imageUrl.value = await api.books.changeImageFromUrl(this.m_id, url);
+        appSnackbarController.show({message: i18n.global.t(AppLabels.SNACKBAR_BOOK_IMAGE_UPDATED)});
+    }
+
     /**
      * Look up a cover online (Google Books, falling back to Open Library)
      * using this book's ISBN, and use it as the new cover if one is found.

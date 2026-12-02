@@ -36,7 +36,8 @@ VALUES ('1.0.0/1.sql'),
        ('1.3.6.sql'),
        ('1.3.7.sql'),
        ('1.3.9.sql'),
-       ('1.3.12.sql');
+       ('1.3.12.sql'),
+       ('1.3.13.sql');
 
 CREATE TABLE app_languages
 (
@@ -3469,6 +3470,33 @@ CREATE TABLE job_runs
     run_by      INT REFERENCES admin_users (id) ON DELETE SET NULL
 );
 CREATE INDEX idx_job_runs_job ON job_runs (job_id, started_at DESC);
+
+-- Cover URL editing labels (v1.3.13).
+INSERT INTO app_labels (language, code, text)
+VALUES ('en', 'COVER_IMAGE_URL', 'Cover image URL'),
+       ('en', 'COVER_URL_HINT', 'Save the cover separately (PNG or JPEG, maximum 4 MB).'),
+       ('en', 'SAVE_COVER', 'Save cover'),
+       ('en', 'COVER_URL_ERROR', 'Could not save cover. Use a public PNG or JPEG URL (maximum 4 MB).'),
+       ('ca', 'COVER_IMAGE_URL', 'URL de la imatge de portada'),
+       ('ca', 'COVER_URL_HINT', 'Desa la portada per separat (PNG o JPEG, màxim 4 MB).'),
+       ('ca', 'SAVE_COVER', 'Desa la portada'),
+       ('ca', 'COVER_URL_ERROR', 'No s''ha pogut desar la portada. Utilitza una URL pública PNG o JPEG (màxim 4 MB).'),
+       ('es', 'COVER_IMAGE_URL', 'URL de la imagen de portada'),
+       ('es', 'COVER_URL_HINT', 'Guarda la portada por separado (PNG o JPEG, máximo 4 MB).'),
+       ('es', 'SAVE_COVER', 'Guardar portada'),
+       ('es', 'COVER_URL_ERROR', 'No se pudo guardar la portada. Usa una URL pública PNG o JPEG (máximo 4 MB).'),
+       ('it', 'COVER_IMAGE_URL', 'URL immagine di copertina'),
+       ('it', 'COVER_URL_HINT', 'Salva la copertina separatamente (PNG o JPEG, massimo 4 MB).'),
+       ('it', 'SAVE_COVER', 'Salva copertina'),
+       ('it', 'COVER_URL_ERROR', 'Impossibile salvare la copertina. Usa un URL pubblico PNG o JPEG (massimo 4 MB).'),
+       ('fr', 'COVER_IMAGE_URL', 'URL de l''image de couverture'),
+       ('fr', 'COVER_URL_HINT', 'Enregistrez la couverture séparément (PNG ou JPEG, 4 Mo maximum).'),
+       ('fr', 'SAVE_COVER', 'Enregistrer la couverture'),
+       ('fr', 'COVER_URL_ERROR', 'Impossible d''enregistrer la couverture. Utilisez une URL publique PNG ou JPEG (4 Mo maximum).'),
+       ('de', 'COVER_IMAGE_URL', 'URL des Coverbildes'),
+       ('de', 'COVER_URL_HINT', 'Cover separat speichern (PNG oder JPEG, maximal 4 MB).'),
+       ('de', 'SAVE_COVER', 'Cover speichern'),
+       ('de', 'COVER_URL_ERROR', 'Cover konnte nicht gespeichert werden. Verwenden Sie eine öffentliche PNG- oder JPEG-URL (maximal 4 MB).');
 
 -- Additional library search sort labels (v1.3.12).
 INSERT INTO app_labels (language, code, text)

@@ -88,7 +88,7 @@
  * place of the cover when there's no image set or it fails to load.
  */
 import Book from "@/model/book/Book";
-import {computed, ref, Ref} from "vue";
+import {computed, ref, Ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {AppLabels} from "@/plugins/i18n/AppLabels";
 import {applicationService} from "@/service/ApplicationService";
@@ -100,30 +100,35 @@ const {t} = useI18n();
 
 interface Props {
 	book: Book;
+	disabled?: boolean;
 }
 
 const props = defineProps<Props>();
+const emit = defineEmits<{busy: [boolean]}>();
 
 const loading: Ref<boolean> = ref(false);
 
 /** Set while a "find cover" lookup is in flight. */
 const findingCover: Ref<boolean> = ref(false);
+watch([loading, findingCover], ([uploading, finding]) => emit("busy", uploading || finding));
 
 /** Set when the current cover URL fails to load; reset on every new upload attempt. */
 const imageLoadFailed: Ref<boolean> = ref(false);
 
 const hasImage = computed(() => !!props.book.getImageUrl() && !imageLoadFailed.value);
+watch(() => props.book.getImageUrl(), () => { imageLoadFailed.value = false; });
 
 const fileInput = ref<HTMLInputElement | null>(null);
 
 // Trigger hidden file input
 const triggerFileSelect = () => {
-	if (!canEditCatalog) return;
+	if (!canEditCatalog || props.disabled || loading.value || findingCover.value) return;
 	fileInput.value?.click();
 };
 
 // Handle file selected via click
 const handleFileSelect = (event: Event) => {
+	if (!canEditCatalog || props.disabled || loading.value || findingCover.value) return;
 	const target = event.target as HTMLInputElement;
 	if (target.files && target.files[0]) {
 		loadImage(target.files[0]);
@@ -132,7 +137,7 @@ const handleFileSelect = (event: Event) => {
 
 // Handle drag & drop
 const handleDrop = (event: DragEvent) => {
-	if (!canEditCatalog) return;
+	if (!canEditCatalog || props.disabled || loading.value || findingCover.value) return;
 	const files = event.dataTransfer?.files;
 	if (files && files[0]) {
 		loadImage(files[0]);
@@ -141,6 +146,7 @@ const handleDrop = (event: DragEvent) => {
 
 // Look up a cover online for this book (no local file involved)
 async function handleFindCover() {
+	if (props.disabled || loading.value || findingCover.value) return;
 	try {
 		findingCover.value = true;
 		await props.book.findCover();

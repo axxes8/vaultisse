@@ -224,6 +224,23 @@ export class BookController {
             console.error("Transaction error:", error);
             res.status(500).send("Error adding book");
         }
+
+    }
+
+    public async updateImageFromUrl(req: Request, res: Response): Promise<void> {
+        try {
+            const image = await new BookService(this.pool).updateBookImageFromUrl(
+                Number(req.params.id), appService.getSessionVault(req), req.body?.url
+            );
+            res.status(200).json(image);
+        } catch (error) {
+            if (error instanceof DomainError) {
+                res.status(error.httpStatus).send({error: error.message});
+                return;
+            }
+            console.error("Error downloading book cover:", error);
+            res.status(500).send("Error downloading book cover");
+        }
     }
 
     /**

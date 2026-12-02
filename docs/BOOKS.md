@@ -226,6 +226,11 @@ allowlist in [`AppService.ts`](../server/src/AppService.ts) pointless. The
 two are kept in sync deliberately; changing one without the other reopens
 the gap.
 
+On the book edit page, **Save cover** downloads a public HTTP(S) URL and
+stores its PNG or JPEG bytes as a data URI (up to 4 MB), independently of
+the metadata Save/Cancel actions. The download rejects local and private
+addresses and checks each redirect; it uses IPv4 only.
+
 ## Ebook file backups
 
 Independent of the cover image: a book can optionally have **one backed-up

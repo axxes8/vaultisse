@@ -126,6 +126,9 @@ router.delete('/:id', requireAuth, requireVaultPermission("canEditCatalog"), (re
  */
 router.post('/:id/image', requireAuth, requireVaultPermission("canEditCatalog"), upload.single("image"), handleUploadError(maxCoverImageSizeMb), (req: Request, res: Response) => getBookController().updateImage(req, res));
 
+/** Downloads and stores a PNG/JPEG cover (max 4 MB) from a public HTTP(S) URL. */
+router.post('/:id/image/url', requireAuth, requireVaultPermission("canEditCatalog"), (req, res) => getBookController().updateImageFromUrl(req, res));
+
 /**
  * POST /book/:id/cover/find
  * ----------------------------

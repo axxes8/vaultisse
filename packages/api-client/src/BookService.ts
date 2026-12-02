@@ -132,6 +132,11 @@ export class BookService {
         await this.http.post(`/book/${id}/image`, formData);
     }
 
+    public async changeImageFromUrl(id: number, url: string): Promise<string> {
+        const {data} = await this.http.post<string>(`/book/${id}/image/url`, {url}, {suppressErrorDialog: true});
+        return data;
+    }
+
     /**
      * Look up a cover online (Google Books, falling back to Open Library) for
      * a book already in the library, using its stored ISBN, and save it as
