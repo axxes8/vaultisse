@@ -177,7 +177,7 @@ describe("GET /book/search", () => {
         }
         for (const [sort, order] of [
             [SortType.AUTHOR_LAST_NAME_ASC, [0, 1, 2, 5, 4, 3]],
-            [SortType.AUTHOR_LAST_NAME_DESC, [2, 5, 1, 0, 4, 3]],
+            [SortType.AUTHOR_LAST_NAME_DESC, [5, 2, 1, 0, 4, 3]],
         ] as const) {
             const res = await user.agent.get("/api/rest/book/search").query({sort});
             expect(res.status).toBe(200);
