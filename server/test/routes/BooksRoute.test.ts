@@ -150,13 +150,14 @@ describe("DELETE /book/:id", () => {
 });
 
 describe("GET /book/search", () => {
-    it("sorts by inferred surname in both directions, preserving all authors and putting missing names last", async () => {
+    it("sorts by inferred surname, ignoring suffixes and putting missing names last", async () => {
         const fixtures = [
             {name: "Z Title", authors: ["  jane   Austen  ", "Zoe Zulu"]},
             {name: "A Title", authors: ["brown, Alice"]},
             {name: "M Title", authors: ["Plato"]},
             {name: "Missing Author", authors: []},
             {name: "Blank Author", authors: ["   "]},
+            {name: "K Title", authors: ["Kurt Vonnegut Jr."]},
         ];
         const ids: number[] = [];
         for (const fixture of fixtures) {
@@ -175,8 +176,8 @@ describe("GET /book/search", () => {
             expect(updated.status).toBe(200);
         }
         for (const [sort, order] of [
-            [SortType.AUTHOR_LAST_NAME_ASC, [0, 1, 2, 4, 3]],
-            [SortType.AUTHOR_LAST_NAME_DESC, [2, 1, 0, 4, 3]],
+            [SortType.AUTHOR_LAST_NAME_ASC, [0, 1, 2, 5, 4, 3]],
+            [SortType.AUTHOR_LAST_NAME_DESC, [2, 5, 1, 0, 4, 3]],
         ] as const) {
             const res = await user.agent.get("/api/rest/book/search").query({sort});
             expect(res.status).toBe(200);

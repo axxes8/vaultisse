@@ -289,9 +289,9 @@ unavailable" without fetching the file.
   Author sorting approximates the surname using the last word, or the text
   before a comma in `Last, First` names. For multiple authors, it uses the
   alphabetically first surname, retaining the full author list in results.
-  Compound surnames and suffixes are not specially parsed. Category grouping
-  remains a display option and orders sections alphabetically independently
-  of the selected sort.
+  Common suffixes (`Jr.`, `Sr.`, `II`, `III`, `IV`) are ignored; compound
+  surnames are not specially parsed. Category grouping remains a display
+  option and orders sections alphabetically independently of the selected sort.
 - **`filters`** (comma-separated `SearchFilter` values) layer on top:
 
   | Filter | Meaning |

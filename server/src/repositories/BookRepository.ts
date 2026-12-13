@@ -132,7 +132,8 @@ export class BookRepository {
 
         // Names are unstructured: use "Last, First" or the final word, and
         // the alphabetically first surname when a book has multiple authors.
-        const authorName = "BTRIM(REGEXP_REPLACE(authors.name, '[[:space:]]+', ' ', 'g'))";
+        const collapsedName = "BTRIM(REGEXP_REPLACE(authors.name, '[[:space:]]+', ' ', 'g'))";
+        const authorName = `REGEXP_REPLACE(${collapsedName}, ',? (jr|sr|ii|iii|iv)\\.?$', '', 'i')`;
         const authorLastName = `MIN(NULLIF(LOWER(BTRIM(CASE
             WHEN POSITION(',' IN ${authorName}) > 0 THEN SPLIT_PART(${authorName}, ',', 1)
             ELSE REGEXP_REPLACE(${authorName}, '^.* ', '')
